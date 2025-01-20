@@ -1,4 +1,4 @@
-﻿namespace MyCamAVIControl {
+﻿namespace MyIPCamAVIControl {
     partial class frmTabText {
         /// <summary>
         /// Required designer variable.

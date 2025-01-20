@@ -841,7 +841,7 @@ namespace MyIPCamAVIControl
                 EnableDateTime = false;
         }
 
-        private void txtResetFrameCounter_MouseDoubleClick(object sender, MouseEventArgs e)
+        private void txtResetFrameCounter_DoubleClick(object sender, EventArgs e)
         {
             txtResetFrameCounter.Text = "1";
         }

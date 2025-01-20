@@ -10,7 +10,7 @@ using System.Text;
 using System.Windows.Forms;
 using System.Xml;
 using System.Xml.XPath;
-using MyCamAVIControl;
+using MyIPCamAVIControl;
 
 namespace MyCamAVITabbedWF
 {
@@ -124,7 +124,7 @@ namespace MyCamAVITabbedWF
                     // Setup user control:
                     navTABs.MoveToFirstChild(); // Move to MyCam node.
 
-                    MyCamManager ctrlMyCAMAVI = new MyCamManager();
+                    MyIPCamManager ctrlMyCAMAVI = new MyIPCamManager();
 
                         ctrlMyCAMAVI.Name = "ctrlMyCAMAVI";
 
@@ -195,7 +195,7 @@ namespace MyCamAVITabbedWF
                 csAddTabPageControls(newTabPage, _frmTabText.TabText);
 
                 // Populate TAB with user control & Add/Delete buttons:
-                MyCamManager ctrlMyCAMAVI = new MyCamAVIControl.MyCamManager();
+                MyIPCamManager ctrlMyCAMAVI = new MyIPCamAVIControl.MyIPCamManager();
                 ctrlMyCAMAVI.Name = "ctrlMyCAMAVI"; // 'cause we'll reference it by name later.
                 newTabPage.Controls.Add(ctrlMyCAMAVI);
             }
@@ -220,7 +220,7 @@ namespace MyCamAVITabbedWF
                 UserControl uc = GetUserControlByName(tabControl1.SelectedTab, "ctrlMyCAMAVI");
                 if (uc!=null)
                 {
-                    MyCamManager ctrlMyCAMAVI = uc as MyCamManager;
+                    MyIPCamManager ctrlMyCAMAVI = uc as MyIPCamManager;
                     ctrlMyCAMAVI.Disconnect();
                 }
                 this.tabControl1.TabPages.Remove(tabControl1.SelectedTab);
@@ -301,7 +301,7 @@ namespace MyCamAVITabbedWF
                         {
                             if (c.Name == "ctrlMyCAMAVI") 
                             {
-                                MyCamManager usrctrl = c as MyCamManager;
+                                MyIPCamManager usrctrl = c as MyIPCamManager;
 
                                 writer.WriteStartAttribute("Disconnected");
                                 writer.WriteValue(usrctrl.Disconnected);

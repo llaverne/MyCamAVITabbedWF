@@ -271,9 +271,9 @@
     </PublishFile>
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\MyCamAVIControl\MyCamAVIControl\MyCamAVIControl.csproj">
-      <Project>{850fc450-c5cb-4e3f-876c-0437c0c82151}</Project>
-      <Name>MyCamAVIControl</Name>
+    <ProjectReference Include="..\MyIPCamAVIControl\MyIPCamAVIControl.csproj">
+      <Project>{ddf7796e-1ca1-4ad7-ac7b-cdc7c44e6018}</Project>
+      <Name>MyIPCamAVIControl</Name>
     </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

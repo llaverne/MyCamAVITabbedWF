@@ -10,7 +10,7 @@ using System.Windows.Forms;
 
 #endregion
 
-namespace MyCamAVIControl {
+namespace MyIPCamAVIControl {
     partial class frmTabText : Form {
 
         private string strTabText = "";

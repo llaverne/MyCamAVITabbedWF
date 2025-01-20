@@ -1,5 +1,7 @@
-﻿namespace MyCamAVIControl {
-    partial class FrameRateForm {
+﻿namespace MyIPCamAVIControl
+{
+    partial class IPFrameRateForm
+    {
         /// <summary>
         /// Required designer variable.
         /// </summary>
@@ -8,8 +10,10 @@
         /// <summary>
         /// Clean up any resources being used.
         /// </summary>
-        protected override void Dispose(bool disposing) {
-            if (disposing && (components != null)) {
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing && (components != null))
+            {
                 components.Dispose();
             }
             base.Dispose(disposing);
@@ -21,7 +25,8 @@
         /// Required method for Designer support - do not modify
         /// the contents of this method with the code editor.
         /// </summary>
-        private void InitializeComponent() {
+        private void InitializeComponent()
+        {
             this.numRate = new System.Windows.Forms.NumericUpDown();
             this.label1 = new System.Windows.Forms.Label();
             this.btnOK = new System.Windows.Forms.Button();
@@ -48,7 +53,7 @@
             this.numRate.Size = new System.Drawing.Size(61, 20);
             this.numRate.TabIndex = 0;
             this.numRate.Value = new decimal(new int[] {
-            15,
+            20,
             0,
             0,
             0});
@@ -90,7 +95,7 @@
             this.label2.TabIndex = 2;
             this.label2.Text = "frames per second";
             // 
-            // FrameRateForm
+            // IPFrameRateForm
             // 
             this.AcceptButton = this.btnOK;
             this.AutoScaleBaseSize = new System.Drawing.Size(5, 13);
@@ -101,7 +106,7 @@
             this.Controls.Add(this.label2);
             this.Controls.Add(this.label1);
             this.Controls.Add(this.numRate);
-            this.Name = "FrameRateForm";
+            this.Name = "IPFrameRateForm";
             this.Text = "Create new Video";
             ((System.ComponentModel.ISupportInitialize)(this.numRate)).EndInit();
             this.ResumeLayout(false);
@@ -111,10 +116,10 @@
 
         #endregion
 
-		private System.Windows.Forms.NumericUpDown numRate;
-		private System.Windows.Forms.Label label1;
+        private System.Windows.Forms.NumericUpDown numRate;
+        private System.Windows.Forms.Label label1;
         private System.Windows.Forms.Button btnOK;
         private System.Windows.Forms.Button btnCancel;
-		private System.Windows.Forms.Label label2;
+        private System.Windows.Forms.Label label2;
     }
 }

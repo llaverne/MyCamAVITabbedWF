@@ -49,7 +49,7 @@
       <HintPath>..\..\References\AForge.NET Framework-2.2.5-(libs only)\Release\AForge.Video.DirectShow.dll</HintPath>
     </Reference>
     <Reference Include="AviFile">
-      <HintPath>..\..\MyCamAVIControl\MyCamAVIControl\bin\Release\AviFile.dll</HintPath>
+      <HintPath>..\..\MyCamAVIControl\MyCamAVIControl\bin\Debug\AviFile.dll</HintPath>
     </Reference>
     <Reference Include="System" />
     <Reference Include="System.Core" />
