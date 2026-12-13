@@ -83,11 +83,6 @@ namespace MyCamAVITabbedWF
 
         }
 
-        private void FillColors(object sender, EventArgs e)
-        {
-
-        }
-
         private void Init_TABs(object sender)
         {
 
