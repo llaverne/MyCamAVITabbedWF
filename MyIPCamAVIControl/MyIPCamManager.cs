@@ -211,6 +211,9 @@ namespace MyIPCamAVIControl
         // Previous Frame (used if no new frame at time of SAVE)
         private Bitmap btmPreviousFrame;
 
+        // Protect access
+        private readonly object frameLock = new object();
+
         // SELECTED IMAGE FORMAT FOR CAPTURE & AVI CREATION:
         private ImageFormat objFormat;
 
@@ -346,8 +349,8 @@ namespace MyIPCamAVIControl
             {
                 if ((videoCapabilities != null) && (videoCapabilities.Length != 0))
                 {
-                    videoSource.DesiredFrameSize = videoCapabilities[cboVideoResolution.SelectedIndex].FrameSize;
-                    videoSource.NewFrame += new NewFrameEventHandler(videoDevice_NewFrame);
+                    videoSource.VideoResolution = videoCapabilities[cboVideoResolution.SelectedIndex];
+                    videoSource.NewFrame += videoDevice_NewFrame;
 
                 }
 
@@ -371,27 +374,40 @@ namespace MyIPCamAVIControl
         // Disconnect from video device
         public void Disconnect()
         {
+            // Stop automatic snapshots first.
+            chkEnableAutoCapture.Checked = false;
+
             if (AForgeVideoSourcePlayer.VideoSource != null)
             {
-                //Stop timer
-                chkEnableAutoCapture.Checked = false;
+                // Stop receiving NewFrame events before shutting down.
+                if (videoSource != null)
+                {
+                    videoSource.NewFrame -= videoDevice_NewFrame;
+                }
 
-                // stop video device
+                // Stop the video source player.
                 AForgeVideoSourcePlayer.SignalToStop();
                 AForgeVideoSourcePlayer.WaitForStop();
                 AForgeVideoSourcePlayer.VideoSource = null;
+            }
 
-                videoSource.SignalToStop();
-                videoSource.WaitForStop();
-                videoSource.NewFrame -= new NewFrameEventHandler(videoDevice_NewFrame);
-
+            // Dispose frames owned by our application.
+            lock (frameLock)
+            {
                 if (btmNewFrame != null)
                 {
                     btmNewFrame.Dispose();
+                    btmNewFrame = null;
                 }
 
-                EnableConnectionControls(true);
+                if (btmPreviousFrame != null)
+                {
+                    btmPreviousFrame.Dispose();
+                    btmPreviousFrame = null;
+                }
             }
+
+            EnableConnectionControls(true);
         }
 
 
@@ -407,21 +423,7 @@ namespace MyIPCamAVIControl
             // https://csharp.hotexamples.com/examples/AForge.Controls/VideoSourcePlayer/-/php-videosourceplayer-class-examples.html
             // Example 4 for URL
 
-            if (btmNewFrame != null)
-            {
-                if (btmPreviousFrame != null)
-                {
-                    btmPreviousFrame.Dispose(); //memory leak handler.
-                }
-
-                try { btmPreviousFrame = (Bitmap)btmNewFrame.Clone(); }
-                catch (Exception ex) { }
-
-                btmNewFrame.Dispose(); //memory leak handler.
-            }
-
-            btmNewFrame = (Bitmap)eventArgs.Frame;
-            Graphics objCurrentFrame = Graphics.FromImage((Bitmap)eventArgs.Frame);
+            Graphics objCurrentFrame = Graphics.FromImage(eventArgs.Frame);
 
             // Invert image?
             if (chkInvertImage.Checked)
@@ -430,28 +432,46 @@ namespace MyIPCamAVIControl
             }
 
             // Show date & time on image?
+            // Show date & time on image?
             if (chkDateTime.Checked)
             {
                 int intFontSize = 12;
-                int intOpacity = 200; // 0-255
-                Color objTextColor = Color.FromArgb(intOpacity, Color.Aquamarine);
-                int intLabelPadding = 10; // How many pixles to add around label.
+                int intOpacity = 200;
+                Color objTextColor = Color.FromArgb(intOpacity, Color.Red);
+                int intLabelPadding = 10;
 
-                int X = intLabelPadding;  // Text X position
-                //int Y = ((((Bitmap)eventArgs.Frame).Height) - intFontSize) - intLabelPadding; // Text Y position
-                int Y = ((((Bitmap)eventArgs.Frame).Height) - intFontSize) - intLabelPadding; // Text Y position
+                int X = intLabelPadding;
+                int Y = eventArgs.Frame.Height - intFontSize - intLabelPadding;
 
                 objCurrentFrame.SmoothingMode = SmoothingMode.AntiAlias;
 
-                SolidBrush objTextBrush = new SolidBrush(objTextColor);
-                objCurrentFrame.DrawString(DateTime.Now.ToString(), new Font("Arial", intFontSize, FontStyle.Bold), objTextBrush, new Point(X, Y));
-                // Draw a circle on it:
-                //objCurrentFrame.DrawArc(new Pen(Color.Red, 3), 90, 235, 150, 50, 0, 360); 
-
+                using (Font objFont =
+                    new Font("Arial", intFontSize, FontStyle.Bold))
+                using (SolidBrush objTextBrush =
+                    new SolidBrush(objTextColor))
+                {
+                    objCurrentFrame.DrawString(
+                    DateTime.Now.ToString(),
+                    objFont,
+                    objTextBrush,
+                    new Point(X, Y));
+                }
             }
 
-            btmNewFrame = (Bitmap)eventArgs.Frame.Clone();
             objCurrentFrame.Dispose();
+
+            Bitmap newFrame = (Bitmap)eventArgs.Frame.Clone();
+
+            lock (frameLock)
+            {
+                if (btmPreviousFrame != null)
+                {
+                    btmPreviousFrame.Dispose();
+                }
+
+                btmPreviousFrame = btmNewFrame;
+                btmNewFrame = newFrame;
+            }
 
             //Enable checkbox AFTER video starts to avoid capture exception:
             if (chkEnableAutoCapture.InvokeRequired)
@@ -507,14 +527,23 @@ namespace MyIPCamAVIControl
             try
             {
                 // Get a copy of last snapshot for manipulation & saving:
-                Bitmap btmSnapShot;
-                if (btmNewFrame != null)
+                Bitmap btmSnapShot = null;
+
+                lock (frameLock)
                 {
-                    btmSnapShot = (Bitmap)btmNewFrame.Clone();
+                    if (btmNewFrame != null)
+                    {
+                        btmSnapShot = (Bitmap)btmNewFrame.Clone();
+                    }
+                    else if (btmPreviousFrame != null)
+                    {
+                        btmSnapShot = (Bitmap)btmPreviousFrame.Clone();
+                    }
                 }
-                else
+
+                if (btmSnapShot == null)
                 {
-                    btmSnapShot = (Bitmap)btmPreviousFrame.Clone();
+                    return;
                 }
 
 
@@ -712,6 +741,59 @@ namespace MyIPCamAVIControl
         }
 
 
+        private volatile bool showPreviewGrid;
+
+        private void chkShowGrid_CheckedChanged(object sender, EventArgs e)
+        {
+            showPreviewGrid = chkShowGrid.Checked;
+        }
+
+        private static void DrawGrid(Bitmap image)
+        {
+            const int gridColumns = 30;
+            const float lineWidth = 1f;
+            const int opacity = 75;
+
+            Color lineColor = Color.FromArgb(opacity, Color.White);
+
+            using (Graphics graphics = Graphics.FromImage(image))
+            using (Pen pen = new Pen(lineColor, lineWidth))
+            {
+                float step = (float)image.Width / gridColumns;
+
+                // Draw vertical lines
+                for (int i = 1; i < gridColumns; i++)
+                    graphics.DrawLine(pen, i * step, 0,
+                        i * step, image.Height - 1);
+
+                // Draw horizontal lines
+                for (int i = 1; i * step < image.Height; i++)
+                    graphics.DrawLine(pen, 0, i * step,
+                        image.Width - 1, i * step);
+            }
+        }
+
+        private void Preview_NewFrame(object sender, ref Bitmap image)
+        {
+            if (!showPreviewGrid) return;
+            // The player owns this display frame; capture uses its separate clone.
+            DrawGrid(image);
+        }
+
+        private static Bitmap LoadAviFrame(string path, bool showGrid)
+        {
+            Bitmap bitmap = (Bitmap)Image.FromFile(path);
+            if (!showGrid) return bitmap;
+            using (bitmap)
+            {
+                Bitmap frame = new Bitmap(bitmap.Width, bitmap.Height, PixelFormat.Format24bppRgb);
+                using (Graphics graphics = Graphics.FromImage(frame))
+                    graphics.DrawImageUnscaled(bitmap, 0, 0);
+                DrawGrid(frame);
+                return frame;
+            }
+        }
+
         private void btnMakeAVI_Click(object sender, EventArgs e)
         {
             btnMakeAVI.Enabled = false;
@@ -727,13 +809,14 @@ namespace MyIPCamAVIControl
                 Application.DoEvents();
                 Array.Sort(strFiles);
 
-                Bitmap bitmap = (Bitmap)Image.FromFile(strFiles[0]);
+                Bitmap bitmap = LoadAviFrame(strFiles[0], dlg.ShowGrid);
                 //Begin a new AVI file
                 AviManager aviManager;
                 aviManager = new AviManager(_SnapshotPath.ToString() + "\\" + txtNamePrefix.Text + " " + DateTime.Now.ToString(strDateTimeFormat) + ".avi", false);
                 //add a new video stream and one frame to the new file to initialize it
                 VideoStream aviStream;
                 aviStream = aviManager.AddVideoStream(false, dlg.Rate, bitmap);
+                bitmap.Dispose();
 
                 int intVideoSize = 0; // to determine video size limit
 
@@ -743,38 +826,19 @@ namespace MyIPCamAVIControl
 
                     if (intVideoSize < 2000000000) //2GB Avi file limit reached?
                     {
-                        bitmap = (Bitmap)Bitmap.FromFile(strFiles[i]);
+                        bitmap = LoadAviFrame(strFiles[i], dlg.ShowGrid);
 
-                        // check for & ignore dark frames:
-                        var colors = new List<Color>();
-                        for (int x = 0; x < bitmap.Size.Width; x += 20)
-                        {
-                            for (int y = 0; y < bitmap.Size.Height; y += 20)
-                            {
-                                colors.Add(bitmap.GetPixel(x, y));
-                            }
-                        }
-
-                        float imageBrightness = colors.Average(color => color.GetBrightness());
-                        if (imageBrightness > .1)
-                        {
-                            btnMakeAVI.Text = "Adding: " + i;
-                            aviStream.AddFrame(bitmap);
-                            Application.DoEvents();
-                        }
-                        else
-                        {
-                            btnMakeAVI.Text = "Too dark: " + i;
-                        }
+                        btnMakeAVI.Text = "Adding: " + i;
+                        aviStream.AddFrame(bitmap);
+                        Application.DoEvents();
                         bitmap.Dispose();
-
                     }
                     else
                     {
                         intVideoSize = 0;
                         aviManager.Close();
                         aviManager = new AviManager(_SnapshotPath.ToString() + "\\" + txtNamePrefix.Text + " " + DateTime.Now.ToString(strDateTimeFormat) + ".avi", false);
-                        bitmap = (Bitmap)Bitmap.FromFile(strFiles[i]);
+                        bitmap = LoadAviFrame(strFiles[i], dlg.ShowGrid);
                         aviStream = aviManager.AddVideoStream(false, dlg.Rate, bitmap);
                         bitmap.Dispose();
                     }

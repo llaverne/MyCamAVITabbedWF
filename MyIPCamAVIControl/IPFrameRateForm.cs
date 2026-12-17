@@ -15,6 +15,10 @@ namespace MyIPCamAVIControl {
 
         private double rate=0;
 
+        public bool ShowGrid {
+            get { return chkShowGrid.Checked; }
+        }
+
         public double Rate {
             get { return rate; }
         }

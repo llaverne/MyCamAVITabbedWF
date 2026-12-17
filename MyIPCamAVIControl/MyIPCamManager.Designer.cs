@@ -41,6 +41,7 @@
             this.lblNextSnapshot = new System.Windows.Forms.Label();
             this.label4 = new System.Windows.Forms.Label();
             this.label13 = new System.Windows.Forms.Label();
+            this.chkShowGrid = new System.Windows.Forms.CheckBox();
             this.chkDateTime = new System.Windows.Forms.CheckBox();
             this.label12 = new System.Windows.Forms.Label();
             this.txtResetFrameCounter = new System.Windows.Forms.MaskedTextBox();
@@ -147,6 +148,7 @@
             this.groupBox1.Controls.Add(this.label4);
             this.groupBox1.Controls.Add(this.label13);
             this.groupBox1.Controls.Add(this.chkDateTime);
+            this.groupBox1.Controls.Add(this.chkShowGrid);
             this.groupBox1.Controls.Add(this.label12);
             this.groupBox1.Controls.Add(this.txtResetFrameCounter);
             this.groupBox1.Controls.Add(this.label11);
@@ -212,6 +214,17 @@
             this.chkDateTime.UseVisualStyleBackColor = true;
             this.chkDateTime.CheckedChanged += new System.EventHandler(this.chkDateTime_CheckedChanged);
             // 
+            // chkShowGrid
+            //
+            this.chkShowGrid.AutoSize = true;
+            this.chkShowGrid.Location = new System.Drawing.Point(265, 110);
+            this.chkShowGrid.Name = "chkShowGrid";
+            this.chkShowGrid.Size = new System.Drawing.Size(71, 17);
+            this.chkShowGrid.TabIndex = 42;
+            this.chkShowGrid.Text = "show grid";
+            this.chkShowGrid.UseVisualStyleBackColor = true;
+            this.chkShowGrid.CheckedChanged += new System.EventHandler(this.chkShowGrid_CheckedChanged);
+            //
             // label12
             // 
             this.label12.AutoSize = true;
@@ -368,6 +381,7 @@
             this.AForgeVideoSourcePlayer.TabIndex = 37;
             this.AForgeVideoSourcePlayer.TabStop = false;
             this.AForgeVideoSourcePlayer.VideoSource = null;
+            this.AForgeVideoSourcePlayer.NewFrame += new AForge.Controls.VideoSourcePlayer.NewFrameHandler(this.Preview_NewFrame);
             // 
             // cboVideoResolution
             // 
@@ -529,6 +543,7 @@
         private System.Windows.Forms.MaskedTextBox txtResetFrameCounter;
         private System.Windows.Forms.Label label12;
         private System.Windows.Forms.CheckBox chkDateTime;
+        private System.Windows.Forms.CheckBox chkShowGrid;
         private System.Windows.Forms.Label label13;
         private System.Windows.Forms.CheckBox chkInvertImage;
     }

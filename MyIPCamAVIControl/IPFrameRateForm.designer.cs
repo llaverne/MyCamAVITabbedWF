@@ -27,6 +27,7 @@
         /// </summary>
         private void InitializeComponent()
         {
+            this.chkShowGrid = new System.Windows.Forms.CheckBox();
             this.numRate = new System.Windows.Forms.NumericUpDown();
             this.label1 = new System.Windows.Forms.Label();
             this.btnOK = new System.Windows.Forms.Button();
@@ -69,7 +70,7 @@
             // 
             // btnOK
             // 
-            this.btnOK.Location = new System.Drawing.Point(113, 53);
+            this.btnOK.Location = new System.Drawing.Point(113, 65);
             this.btnOK.Name = "btnOK";
             this.btnOK.Size = new System.Drawing.Size(75, 23);
             this.btnOK.TabIndex = 4;
@@ -79,7 +80,7 @@
             // btnCancel
             // 
             this.btnCancel.DialogResult = System.Windows.Forms.DialogResult.Cancel;
-            this.btnCancel.Location = new System.Drawing.Point(204, 53);
+            this.btnCancel.Location = new System.Drawing.Point(204, 65);
             this.btnCancel.Name = "btnCancel";
             this.btnCancel.Size = new System.Drawing.Size(75, 23);
             this.btnCancel.TabIndex = 5;
@@ -97,10 +98,18 @@
             // 
             // IPFrameRateForm
             // 
+            this.chkShowGrid.AutoSize = true;
+            this.chkShowGrid.Location = new System.Drawing.Point(22, 35);
+            this.chkShowGrid.Name = "chkShowGrid";
+            this.chkShowGrid.Size = new System.Drawing.Size(71, 17);
+            this.chkShowGrid.TabIndex = 42;
+            this.chkShowGrid.Text = "show grid";
+            this.chkShowGrid.UseVisualStyleBackColor = true;
             this.AcceptButton = this.btnOK;
             this.AutoScaleBaseSize = new System.Drawing.Size(5, 13);
             this.CancelButton = this.btnCancel;
-            this.ClientSize = new System.Drawing.Size(294, 94);
+            this.ClientSize = new System.Drawing.Size(294, 106);
+            this.Controls.Add(this.chkShowGrid);
             this.Controls.Add(this.btnCancel);
             this.Controls.Add(this.btnOK);
             this.Controls.Add(this.label2);
@@ -116,6 +125,7 @@
 
         #endregion
 
+        private System.Windows.Forms.CheckBox chkShowGrid;
         private System.Windows.Forms.NumericUpDown numRate;
         private System.Windows.Forms.Label label1;
         private System.Windows.Forms.Button btnOK;
