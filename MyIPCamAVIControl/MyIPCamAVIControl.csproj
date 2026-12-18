@@ -8,10 +8,10 @@
     <OutputType>Library</OutputType>
     <RootNamespace>MyIPCamAVIControl</RootNamespace>
     <AssemblyName>MyIPCamAVIControl</AssemblyName>
-    <TargetFrameworkVersion>v4.0</TargetFrameworkVersion>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <Deterministic>true</Deterministic>
-    <TargetFrameworkProfile>Client</TargetFrameworkProfile>
+    <TargetFrameworkProfile />
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
     <PlatformTarget>AnyCPU</PlatformTarget>
@@ -37,21 +37,24 @@
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="AForge">
-      <HintPath>..\..\References\AForge.NET Framework-2.2.5-(libs only)\Release\AForge.dll</HintPath>
+      <HintPath>Libraries\AForge.dll</HintPath>
     </Reference>
+    <Reference Include="AForge.Imaging"><HintPath>Libraries\AForge.Imaging.dll</HintPath></Reference>
+    <Reference Include="AForge.Math"><HintPath>Libraries\AForge.Math.dll</HintPath></Reference>
     <Reference Include="AForge.Controls">
-      <HintPath>..\..\References\AForge.NET Framework-2.2.5-(libs only)\Release\AForge.Controls.dll</HintPath>
+      <HintPath>Libraries\AForge.Controls.dll</HintPath>
     </Reference>
     <Reference Include="AForge.Video">
-      <HintPath>..\..\References\AForge.NET Framework-2.2.5-(libs only)\Release\AForge.Video.dll</HintPath>
+      <HintPath>Libraries\AForge.Video.dll</HintPath>
     </Reference>
     <Reference Include="AForge.Video.DirectShow">
-      <HintPath>..\..\References\AForge.NET Framework-2.2.5-(libs only)\Release\AForge.Video.DirectShow.dll</HintPath>
+      <HintPath>Libraries\AForge.Video.DirectShow.dll</HintPath>
     </Reference>
     <Reference Include="AviFile">
-      <HintPath>..\..\MyCamAVIControl\MyCamAVIControl\bin\Debug\AviFile.dll</HintPath>
+      <HintPath>Libraries\AviFile.dll</HintPath>
     </Reference>
     <Reference Include="System" />
+    <Reference Include="System.Security" />
     <Reference Include="System.Core" />
     <Reference Include="System.Xml.Linq" />
     <Reference Include="System.Data.DataSetExtensions" />
@@ -69,6 +72,7 @@
     <Compile Include="IPFrameRateForm.designer.cs">
       <DependentUpon>IPFrameRateForm.cs</DependentUpon>
     </Compile>
+    <Compile Include="RtspCamera.cs" />
     <Compile Include="MyIPCamManager.cs">
       <SubType>UserControl</SubType>
     </Compile>

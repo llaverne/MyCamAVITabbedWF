@@ -93,6 +93,7 @@ namespace MyCamAVITabbedWF
                 //string appPath = System.Reflection.Assembly.GetExecutingAssembly().Location;
                 XPathDocument xmlMySettings = new XPathDocument(appPath + @"\Settings.xml");
                 XPathNavigator navMySettings = xmlMySettings.CreateNavigator();
+                RtspCatalog.Load(navMySettings);
                 XPathNodeIterator nodeTABs = navMySettings.SelectDescendants("Tab", "", false);
 
                 //lblMessage.Text = appPath + @"\Settings.xml";
@@ -162,6 +163,8 @@ namespace MyCamAVITabbedWF
                         navTABs.MoveToNextAttribute(); // EnableDateTimeOverlay
                         ctrlMyCAMAVI.EnableDateTime = Convert.ToBoolean(navTABs.Value);
 
+                        navTABs.MoveToParent();
+                        ctrlMyCAMAVI.CameraId = navTABs.GetAttribute("cameraId", "");
                         // Populate TAB with user control:
                         newTabPage.Controls.Add(ctrlMyCAMAVI);
 
@@ -218,7 +221,9 @@ namespace MyCamAVITabbedWF
                     MyIPCamManager ctrlMyCAMAVI = uc as MyIPCamManager;
                     ctrlMyCAMAVI.Disconnect();
                 }
-                this.tabControl1.TabPages.Remove(tabControl1.SelectedTab);
+                var removedTab = tabControl1.SelectedTab;
+                this.tabControl1.TabPages.Remove(removedTab);
+                removedTab.Dispose();
             }
         }
 
@@ -350,12 +355,14 @@ namespace MyCamAVITabbedWF
                                 writer.WriteValue(usrctrl.EnableDateTime);
                                 writer.WriteEndAttribute();
 
+                                writer.WriteAttributeString("cameraId", usrctrl.CameraId);
                                 writer.WriteEndElement();           // MyCam - End
                             }
                         }
 
                         writer.WriteEndElement();           // Tab - End
                     }
+                    RtspCatalog.Save(writer);
                     writer.WriteEndElement();           // Tabs - END
                     writer.WriteEndDocument();
                 }
